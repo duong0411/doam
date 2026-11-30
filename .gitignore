@@ -4,7 +4,6 @@
 **/.flutter-plugins
 **/.flutter-plugins-dependencies
 **/.packages
-**/pubspec.lock
 **/.pub-cache/
 **/.pub/
 
@@ -23,7 +22,6 @@
 **/ios/Flutter/Flutter.podspec
 **/ios/Flutter/Generated.xcconfig
 **/ios/Flutter/ephemeral/
-**/ios/ServiceDefinitions.json
 
 # Misc
 *.apk
