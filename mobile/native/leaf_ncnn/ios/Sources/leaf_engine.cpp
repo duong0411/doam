@@ -5,7 +5,7 @@
 #include <mutex>
 #include <vector>
 
-#include "net.h"
+#include <ncnn/net.h>
 
 namespace {
 
