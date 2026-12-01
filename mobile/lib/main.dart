@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
-import 'screens/home_screen.dart';
+import 'screens/home_shell.dart';
+import 'services/cam_stream_service.dart';
 import 'services/mqtt_service.dart';
 import 'theme/app_theme.dart';
 
@@ -16,11 +17,17 @@ Future<void> main() async {
   );
 
   final mqtt = MqttService();
+  final cam = CamStreamService();
   await mqtt.loadChipId();
+  await cam.load();
+  mqtt.attachCam(cam);
 
   runApp(
-    ChangeNotifierProvider.value(
-      value: mqtt,
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider.value(value: mqtt),
+        ChangeNotifierProvider.value(value: cam),
+      ],
       child: const SmartFarm8266App(),
     ),
   );
@@ -32,7 +39,7 @@ class SmartFarm8266App extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'SmartFarm Đất',
+      title: 'SmartFarm Đất + Lá',
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(),
       home: const _Bootstrap(),
@@ -57,5 +64,5 @@ class _BootstrapState extends State<_Bootstrap> {
   }
 
   @override
-  Widget build(BuildContext context) => const HomeScreen();
+  Widget build(BuildContext context) => const HomeShell();
 }

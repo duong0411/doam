@@ -7,6 +7,8 @@ import UIKit
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
+    // Force-link leaf_ncnn C symbols into the process for Dart FFI dlsym.
+    LeafNcnnTouch()
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 

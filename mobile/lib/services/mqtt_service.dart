@@ -1,12 +1,15 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
+import 'dart:typed_data';
+
 import 'package:flutter/foundation.dart';
 import 'package:mqtt_client/mqtt_client.dart';
 import 'package:mqtt_client/mqtt_server_client.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/farm_state.dart';
+import 'cam_stream_service.dart';
 
 class MqttConfig {
   static const wssUrl = 'wss://mqtt.duynguyen.io.vn/mqtt';
@@ -22,6 +25,12 @@ class MqttService extends ChangeNotifier {
   FarmState _state = const FarmState();
   String? _error;
   bool _connecting = false;
+  CamStreamService? _cam;
+
+  void attachCam(CamStreamService cam) {
+    _cam = cam;
+    cam.attachMqtt(this);
+  }
 
   String get chipId => _chipId;
   FarmState get state => _state;
@@ -155,6 +164,9 @@ class MqttService extends ChangeNotifier {
       'tele/${id}_pump/status',
       'tele/${id}_mode/status',
       'tele/${id}_rules/status',
+      // ESP32-CAM continuous MQTT JPEG stream (same chip namespace)
+      'tele/${id}_cam/status',
+      'tele/${id}_cam/frame',
     ]) {
       c.subscribe(t, MqttQos.atMostOnce);
     }
@@ -164,8 +176,15 @@ class MqttService extends ChangeNotifier {
     for (final event in events) {
       final msg = event.payload as MqttPublishMessage;
       final topic = event.topic;
-      final payload =
-          MqttPublishPayload.bytesToStringAsString(msg.payload.message);
+      final raw = msg.payload.message;
+      final bytes = Uint8List.fromList(raw);
+
+      if (topic == 'tele/${_chipId}_cam/frame') {
+        _cam?.handleFrameBinary(bytes);
+        continue;
+      }
+
+      final payload = MqttPublishPayload.bytesToStringAsString(raw);
       _handle(topic, payload);
     }
   }
@@ -173,6 +192,11 @@ class MqttService extends ChangeNotifier {
   void _handle(String topic, String payload) {
     final id = _chipId;
     final now = DateTime.now();
+
+    if (topic.startsWith('tele/${id}_cam/')) {
+      _cam?.handleMqtt(topic, payload);
+      return;
+    }
 
     if (topic == 'tele/$id/status') {
       _state = _state.copyWith(

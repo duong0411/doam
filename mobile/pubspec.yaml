@@ -1,7 +1,7 @@
 name: smart_farm_8266
-description: Smart Farm ESP8266 — độ ẩm đất & bơm tưới
+description: Smart Farm ESP8266 — độ ẩm đất, camera MQTT, nhận diện lá ncnn
 publish_to: 'none'
-version: 1.0.0+2
+version: 1.1.0+3
 
 environment:
   sdk: ^3.13.7
@@ -15,6 +15,11 @@ dependencies:
   provider: ^6.1.5
   google_fonts: ^6.2.1
   intl: ^0.20.2
+  pointycastle: ^3.9.1
+  ffi: ^2.1.4
+  path_provider: ^2.1.5
+  path: ^1.9.1
+  image: ^4.5.4
 
 dev_dependencies:
   flutter_test:
@@ -23,3 +28,7 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/models/leaf_health.param
+    - assets/models/leaf_health.bin
+    - assets/models/leaf_labels.json
