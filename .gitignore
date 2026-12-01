@@ -30,3 +30,13 @@
 *.log
 .DS_Store
 Thumbs.db
+
+# Model export scratch / ncnn iOS download
+tools/_leaf_export_work/
+**/native/leaf_ncnn/ios/ncnn.framework/
+**/native/leaf_ncnn/ios/openmp.framework/
+**/native/leaf_ncnn/ios/ncnn-ios.zip
+**/.cxx/
+
+android-build-local.log
+

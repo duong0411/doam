@@ -123,6 +123,10 @@ jobs:
   build-ios:
     name: Build IPA
     runs-on: macos-latest
+    # Unsigned IPA needs no Apple certs. Signed IPA can be added later via secrets
+    # (IOS_CERTIFICATE_BASE64, IOS_CERTIFICATE_PASSWORD,
+    #  IOS_PROVISIONING_PROFILE_BASE64, IOS_TEAM_ID).
+    continue-on-error: true
     defaults:
       run:
         working-directory: ${{ env.WORKING_DIR }}
@@ -173,7 +177,8 @@ jobs:
   release:
     name: GitHub Release
     needs: [build-android, build-ios]
-    if: always() && needs.build-android.result == 'success' && needs.build-ios.result == 'success'
+    # Publish when Android succeeds even if iOS/signing is blocked.
+    if: always() && needs.build-android.result == 'success'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -185,7 +190,8 @@ jobs:
           name: android-release
           path: release-assets
 
-      - name: Download iOS
+      - name: Download iOS (optional)
+        continue-on-error: true
         uses: actions/download-artifact@v4
         with:
           name: ios-release
@@ -197,7 +203,7 @@ jobs:
           if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
             TAG="${GITHUB_REF_NAME}"
           else
-            TAG="v${{ github.event.inputs.version || '1.0.0' }}-${GITHUB_RUN_NUMBER}"
+            TAG="v${{ github.event.inputs.version || '1.1.0' }}-${GITHUB_RUN_NUMBER}"
           fi
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
